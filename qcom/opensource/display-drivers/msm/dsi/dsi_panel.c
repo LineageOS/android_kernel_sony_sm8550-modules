@@ -4697,7 +4697,10 @@ exit:
 int dsi_panel_set_nolp(struct dsi_panel *panel)
 {
 	int rc = 0;
+#ifdef CONFIG_DRM_SDE_SPECIFIC_PANEL
+	u32 bl_lvl;
 	struct drm_ext_event event;
+#endif
 
 	if (!panel) {
 		DSI_ERR("invalid params\n");
@@ -4724,6 +4727,10 @@ int dsi_panel_set_nolp(struct dsi_panel *panel)
 	} else {
 		panel->spec_pdata->aod_mode = 0;
 		pr_notice("%s: set AOD mode OFF\n", __func__);
+
+		bl_lvl = dsi_panel_get_backlight(panel);
+		if (bl_lvl)
+			dsi_panel_set_backlight(panel, bl_lvl);
 	}
 
 	event.data = &(panel->spec_pdata->aod_mode);
